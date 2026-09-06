@@ -532,7 +532,7 @@ class HistoryPage(tk.Frame):
 
         # Search
         self.search_var = tk.StringVar()
-        self.search_var.trace("w", lambda *a: self.refresh())
+        self.search_var.trace_add("write", lambda *a: self.refresh())
         search_entry = tk.Entry(top, textvariable=self.search_var,
                                 width=30, bg="#1f1f1f", fg="white",
                                 insertbackground="white", relief="flat", bd=4)
