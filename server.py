@@ -1,46 +1,43 @@
-from fastapi import FastAPI, UploadFile
-from datetime import datetime
-from Crypto.Hash import keccak
+from contextlib import asynccontextmanager
+from pathlib import Path
 
-app = FastAPI()
-database = {}
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
-def generate_hash(file_bytes):
-    k = keccak.new(digest_bits=256)
-    k.update(file_bytes)
-    return k.hexdigest()
+from blockchain import Blockchain
+from database import DB_PATH
+from routes import router
+from storage import LocalStorage
 
-@app.post("/register")
-async def register(file: UploadFile):
-    content = await file.read()
-    hash_value = generate_hash(content)
 
-    if hash_value in database:
-        return {
-            "status": "exists",
-            "hash": hash_value,
-            "tx": "0xDEMO_TX"
-        }
+PROJECT_DIR = Path(__file__).resolve().parent
 
-    database[hash_value] = {
-        "owner": "0xUSER",
-        "timestamp": str(datetime.now())
-    }
 
-    return {
-        "status": "registered",
-        "hash": hash_value,
-        "tx": "0xDEMO_TX"
-    }
+def create_app(db_path=DB_PATH, storage=None):
+    @asynccontextmanager
+    async def lifespan(application):
+        blockchain = Blockchain(db_path=db_path)
+        blockchain.initialize()
+        application.state.blockchain = blockchain
+        yield
 
-@app.get("/verify/{hash_value}")
-def verify(hash_value: str):
-    if hash_value in database:
-        return {
-            "verified": True,
-            "owner": database[hash_value]["owner"],
-            "timestamp": database[hash_value]["timestamp"]
-        }
-    return {"verified": False}
+    application = FastAPI(
+        title="Intellectual Property Registry",
+        description="Signed IP registrations and public verification.",
+        version="1.0.0",
+        lifespan=lifespan,
+    )
+    application.state.db_path = db_path
+    application.state.storage = storage or LocalStorage()
+    application.include_router(router)
+    application.mount(
+        "/static",
+        StaticFiles(directory=PROJECT_DIR / "static"),
+        name="static",
+    )
+    return application
+
+
+app = create_app()
 
 

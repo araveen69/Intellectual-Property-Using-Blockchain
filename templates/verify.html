@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify IP Registration</title>
+  <link rel="stylesheet" href="/static/verify.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Verify IP Registration</h1>
+    <p>Upload a file or enter its SHA-256 hash to inspect its registration and ownership history.</p>
+    <form id="file-form">
+      <label for="file">File</label>
+      <input id="file" name="file" type="file">
+      <button type="submit">Verify file</button>
+    </form>
+    <form id="hash-form">
+      <label for="hash">SHA-256</label>
+      <input id="hash" name="hash" type="text" maxlength="64" autocomplete="off"
+             value="{{ initial_hash }}">
+      <button type="submit">Verify hash</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="result" aria-live="polite"></section>
+  </main>
+  <script src="/static/verify.js" defer></script>
+</body>
+</html>
